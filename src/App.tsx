@@ -71,7 +71,7 @@ export function App() {
               <div className="hero">
                 <div className="hero-copy">
                   <h1>You select the games. <span className="accent">The Swarm does the thinking.</span></h1>
-                  <p className="lede">Pick up to {MAX_GAMES} upcoming games. For 1 IMD in total, the IMD Swarm researches each one and tells you where the value is, or that there is none.</p>
+                  <p className="lede">The IMD Swarm researches every game on your slip and tells you where the value is, or that there is none.</p>
                 </div>
                 <div className="hero-art" aria-hidden="true">
                   <SportArt sport="NBA" /><SportArt sport="Soccer" /><SportArt sport="NHL" /><SportArt sport="Tennis" />

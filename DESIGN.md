@@ -67,11 +67,14 @@ Only a dark theme exists (`color-scheme: dark`), by design.
 
 ## Responsive behavior
 
+- **320 to 359px:** the header row tightens (12px side padding, 8px gaps, 12px button padding) so brand, Slip
+  and Connect fit whole at 320 with no sideways scroll.
 - **320 to 639px:** one game column. Header holds brand, Slip and Connect, with section pills under it. Sport chips
   scroll sideways, edge to edge. The slip opens as a bottom sheet, and so do the dialogs. The hero has no art,
   so game cards start on the first screen.
 - **640px:** two game columns. Sheets center as dialogs.
 - **900px:** desktop nav. h1 grows to 44px. Hero art appears. Filters sit on one row. The research center has two
   columns. Report market rows go to one line.
-- **1100px:** the selection builder becomes a sticky 340px aside, and the header Slip button hides.
+- **1100px:** the selection builder becomes a sticky 340px aside, and the header Slip button hides
+  (`.btn.slip-btn { display: none }`, declared after `.btn` so it wins).
 - **1440px:** three game columns. Content is capped at 1320px.

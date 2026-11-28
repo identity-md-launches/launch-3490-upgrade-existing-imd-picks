@@ -119,6 +119,21 @@ FORK_RPC=https://ethereum-rpc.publicnode.com forge test      # adds the mainnet-
 | Browser interaction | none | **Not performed** (no working browser). The 390px first screen, the wallet sheet, checkout, research center and report were not clicked in a browser. Their logic is covered only by the typecheck and the tests above |
 | Real payment | none | **Not performed.** There is no deployed contract and no funded account (see Blocker) |
 
+### Revision (2026-11-28, reviewer findings)
+
+| Finding | Change | Check |
+| --- | --- | --- |
+| Header 9px past the screen at 320 | `src/styles.css`: `@media (max-width: 359px)` tightens `.top` padding to 12px, gaps to 8px, header button padding to 12px. Nothing is hidden | Arithmetic from the source: saves 8 + 8 + 16 = 32px, more than the 9px reported. Not measured in a browser |
+| Slip button visible at ≥1100px | `src/styles.css`: rule is now `.btn.slip-btn { display: none }` placed after the `.btn` block | Source check: higher specificity and later order. Not measured in a browser |
+| All ESPN feeds failing shown as an empty schedule | `src/components/Games.tsx`: when no events loaded and any league failed, one line: "Schedules did not load from ESPN for: …. Reload the page to try again." The empty-schedule sentence shows only when nothing failed, and the "Not loaded right now" line only when some games did load | Typecheck and build |
+| Lede repeats the hint (8 games, 1 IMD) | `src/App.tsx`: lede is now "The IMD Swarm researches every game on your slip and tells you where the value is, or that there is none." The hint next to the filters keeps the limits | Build |
+
+Commands this round: `npm ci`, then `npm run build` (tsc --noEmit + Vite 7, passed), then `npm test` (10 passed, 1 live test skipped, 0 failed).
+The design probe did **not** run this round. This sandbox does not allow listening on a local port (`listen EPERM 127.0.0.1`).
+A scratch copy that serves the export through Playwright request interception got further, but Chromium then
+aborted at launch (`bootstrap_check_in … MachPortRendezvousServer: Permission denied`). No screenshots were made,
+and the fixes above have not been measured in a browser.
+
 ### Better Interface review (pinned guide, without-a-browser checks)
 
 Coverage: all six domains (accessibility, layout, writing, typography, colors, UI), reviewed in source. Every

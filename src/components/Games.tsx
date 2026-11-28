@@ -56,7 +56,8 @@ export function Games() {
       {!events && !error && (
         <ul className="grid" aria-hidden="true">{[0, 1, 2, 3].map((i) => <li key={i} className="game skeleton" />)}</ul>
       )}
-      {events && shown.length === 0 && <p className="muted pad">No upcoming {sport === "All" ? "" : `${sport} `}games{q ? " match that search" : " on the schedule right now"}. Team sports show the next 7 days, UFC and tennis the next 30.</p>}
+      {events && events.length === 0 && failed.length > 0 && <p className="note err">Schedules did not load from ESPN for: {failed.join(", ")}. Reload the page to try again.</p>}
+      {events && shown.length === 0 && !(events.length === 0 && failed.length > 0) && <p className="muted pad">No upcoming {sport === "All" ? "" : `${sport} `}games{q ? " match that search" : " on the schedule right now"}. Team sports show the next 7 days, UFC and tennis the next 30.</p>}
       <ul className="grid">
         {shown.map((m) => {
           const d = dayKey(m.start);
@@ -89,7 +90,7 @@ export function Games() {
           ];
         })}
       </ul>
-      {failed.length > 0 && <p className="fine pad">Not loaded right now: {failed.join(", ")}.</p>}
+      {failed.length > 0 && (events?.length ?? 0) > 0 && <p className="fine pad">Not loaded right now: {failed.join(", ")}.</p>}
       <p className="fine pad">Schedules and lines from ESPN's public scoreboard. Browsing and building a slip are free.</p>
     </section>
   );
