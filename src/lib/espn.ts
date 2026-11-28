@@ -48,6 +48,9 @@ function competitor(c: Json): Competitor {
 /** Flattens an ESPN scoreboard into one matchup per competition: a game, a bout on a card, a tennis match. */
 export function normalizeScoreboard(json: Json, league: League): Matchup[] {
   const out: Matchup[] = [];
+  // The contract stores ids as uint64. Tennis tournaments use ids like "867-2026"; their matches have numeric
+  // ids, so a non-numeric event id falls back to the competition id. Games with no numeric id are left out.
+  const u64 = (v: unknown) => /^\d{1,20}$/.test(String(v)) && BigInt(String(v)) < 2n ** 64n;
   for (const ev of (json.events ?? []) as Json[]) {
     const comps: Json[] = [
       ...((ev.competitions ?? []) as Json[]),
@@ -59,11 +62,14 @@ export function normalizeScoreboard(json: Json, league: League): Matchup[] {
       const ordered = league.teams ? [...cs].sort((a) => (a.homeAway === "away" ? -1 : 1)) : cs;
       const label = safeLabel(league.teams ? `${ordered[0].name} at ${ordered[1].name}` : `${ordered[0].name} vs ${ordered[1].name}`);
       const type = comp.status?.type ?? ev.status?.type ?? {};
+      const competitionId = String(comp.id ?? ev.id);
+      const eventId = u64(ev.id) ? String(ev.id) : competitionId;
+      if (!u64(eventId) || !u64(competitionId)) continue;
       out.push({
-        key: `${league.id}:${ev.id}:${comp.id ?? ev.id}`,
+        key: `${league.id}:${eventId}:${competitionId}`,
         league,
-        eventId: String(ev.id),
-        competitionId: String(comp.id ?? ev.id),
+        eventId,
+        competitionId,
         title: league.teams ? league.name : String(ev.name ?? ev.shortName ?? league.name),
         label,
         start: String(comp.date ?? comp.startDate ?? ev.date),

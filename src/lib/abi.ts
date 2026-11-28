@@ -8,6 +8,8 @@ export const picksAbi = [
   { type: "function", name: "excludedUntil", stateMutability: "view", inputs: [{ name: "buyer", type: "address" }], outputs: [{ type: "uint64" }] },
   { type: "function", name: "openSlots", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { type: "function", name: "SWARM_SHARE", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "totalBurned", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "burnVault", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
   { type: "function", name: "MAX_GAMES", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { type: "function", name: "purchaseCount", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { type: "function", name: "purchaseIds", stateMutability: "view", inputs: [{ name: "offset", type: "uint256" }, { name: "limit", type: "uint256" }], outputs: [{ type: "bytes32[]" }] },

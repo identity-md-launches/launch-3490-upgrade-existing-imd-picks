@@ -28,6 +28,12 @@ test("a UFC card yields one matchup per bout; tennis groupings are read", () => 
   assert.equal(card[0].title, "UFC 330");
   const t = normalizeScoreboard({ events: [{ id: "9", groupings: [{ competitions: [{ id: "77", date: "2030-01-01T00:00Z", competitors: [ath("A"), ath("B")] }] }] }] }, atp);
   assert.equal(t[0].competitionId, "77");
+  // ESPN tennis tournaments use ids like "867-2026", which the contract's uint64 cannot take: the match id is used.
+  const live = normalizeScoreboard({ events: [{ id: "867-2026", groupings: [{ competitions: [{ id: "193640", date: "2030-01-01T00:00Z", competitors: [ath("A"), ath("B")] }, { id: "x-1", date: "2030-01-01T00:00Z", competitors: [ath("C"), ath("D")] }] }] }] }, atp);
+  assert.equal(live.length, 1, "a game with no numeric id is left out");
+  assert.equal(live[0].eventId, "193640");
+  assert.equal(live[0].key, `${atp.id}:193640:193640`);
+  assert.doesNotThrow(() => eventKeyOf(atp.id, live[0].eventId, live[0].competitionId));
 });
 
 test("labels only keep characters the contract accepts", () => {
@@ -90,7 +96,7 @@ test("live: ESPN returns upcoming NBA games in the next 7 days", { skip: !proces
   console.log("NBA upcoming:", m.length, "first:", m[0].label, m[0].start);
 });
 
-test("slip builder: toggles, persists, enforces the 8-game cap and the 3-hour lead", async () => {
+test("slip builder: toggles, persists, enforces the 14-game cap and the 3-hour lead", async () => {
   const store = new Map<string, string>();
   (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
   const slip = await import("../src/lib/slip.ts");

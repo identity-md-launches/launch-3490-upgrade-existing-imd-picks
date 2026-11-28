@@ -11,6 +11,7 @@ import { SportArt } from "./components/SportArt.tsx";
 import { TrackRecord } from "./components/TrackRecord.tsx";
 import { CREATOR_WALLET, IMD_TOKEN, loadDeployment, type Deployment } from "./lib/config.ts";
 import { short } from "./lib/format.ts";
+import { Logo } from "./components/Logo.tsx";
 import { MAX_GAMES, useSlip } from "./lib/slip.ts";
 import { startDiscovery } from "./lib/wallet.ts";
 
@@ -49,9 +50,8 @@ export function App() {
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
-        <a className="brand" href="#/" aria-label="IMD Picks home">
-          <img src="./favicon.svg" width={28} height={28} alt="" />
-          <span>IMD Picks</span>
+        <a className="brand" href="#/" aria-label="IMD PICKS home">
+          <Logo />
         </a>
         <nav aria-label="Main" className="nav">
           {ROUTES.map((r) => <a key={r.hash} href={r.hash} aria-current={route === r.hash ? "page" : undefined}>{r.label}</a>)}
@@ -89,7 +89,8 @@ export function App() {
       </main>
       <footer className="foot wrap">
         <p>Research only. No result is guaranteed and No bet is often the right call. 18+ or the legal age where you live. Help: 1-800-GAMBLER.</p>
-        <p>Payments in the original <a href={`https://etherscan.io/token/${IMD_TOKEN}`} target="_blank" rel="noreferrer">IMD token</a> on Ethereum. Creator wallet <a href={`https://etherscan.io/address/${CREATOR_WALLET}`} target="_blank" rel="noreferrer">{short(CREATOR_WALLET)}</a>.{deployment.address ? <> Contract <a href={`https://etherscan.io/address/${deployment.address}`} target="_blank" rel="noreferrer">{short(deployment.address)}</a>.</> : " Contract not deployed yet."}</p>
+        <p>Payments in the original <a href={`https://etherscan.io/token/${IMD_TOKEN}`} target="_blank" rel="noreferrer">IMD token</a> on Ethereum, split 50% Swarm, 25% developer, 25% burned. Developer wallet <a href={`https://etherscan.io/address/${CREATOR_WALLET}`} target="_blank" rel="noreferrer">{short(CREATOR_WALLET)}</a>.{deployment.address ? <> Contract <a href={`https://etherscan.io/address/${deployment.address}`} target="_blank" rel="noreferrer">{short(deployment.address)}</a>.</> : " Contract not deployed yet."}</p>
+        <p className="fine">© IMD PICKS · imd-picks.imd.site</p>
       </footer>
       {sheet && (
         <div className="sheet-bg" onClick={() => setSheet(false)}>

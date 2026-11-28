@@ -37,7 +37,7 @@ export function PlaySafe({ deployment }: { deployment: Deployment }) {
     <section className="stack">
       <div className="card">
         <h1 className="page-h">Play safe</h1>
-        <p>IMD Picks sells research, not bets, and it never guarantees winnings. Sports are uncertain: even a strong edge loses often. Bet only money you can afford to lose, and only where betting is legal for you.</p>
+        <p>IMD PICKS sells research, not bets, and it never guarantees winnings. Sports are uncertain: even a strong edge loses often. Bet only money you can afford to lose, and only where betting is legal for you.</p>
         <ul className="facts">
           <li>United States: call or text 1-800-GAMBLER, or visit <a href="https://www.ncpgambling.org/help-treatment/" target="_blank" rel="noreferrer">ncpgambling.org</a>.</li>
           <li>United Kingdom: National Gambling Helpline 0808 8020 133, or <a href="https://www.begambleaware.org/" target="_blank" rel="noreferrer">begambleaware.org</a>.</li>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatUnits } from "viem";
 import { picksAbi } from "../lib/abi.ts";
 import { publicClient, readGames, readPurchase } from "../lib/chain.ts";
 import type { Deployment } from "../lib/config.ts";
@@ -12,10 +13,12 @@ type Row = { id: string; label: string; selection: string; outcome: Outcome; pro
 export function TrackRecord({ deployment }: { deployment: Deployment }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [burned, setBurned] = useState<bigint | null>(null);
   const contract = deployment.address;
 
   useEffect(() => {
     if (!contract) return;
+    publicClient.readContract({ address: contract, abi: picksAbi, functionName: "totalBurned" }).then(setBurned, () => setBurned(null));
     (async () => {
       const n = await publicClient.readContract({ address: contract, abi: picksAbi, functionName: "purchaseCount" });
       const ids = await publicClient.readContract({ address: contract, abi: picksAbi, functionName: "purchaseIds", args: [n > 200n ? n - 200n : 0n, 200n] });
@@ -52,6 +55,7 @@ export function TrackRecord({ deployment }: { deployment: Deployment }) {
           <div><dt>Graded calls</dt><dd>{rows ? s.graded : "…"}</dd></div>
           <div><dt>Hit rate</dt><dd>{s.hitRate === null ? "n/a" : pct(s.hitRate)}</dd></div>
           <div><dt>Return per unit</dt><dd>{s.roi === null ? "n/a" : signed(s.roi)}</dd></div>
+          <div><dt>IMD burned</dt><dd>{burned === null ? (contract ? "…" : "0") : formatUnits(burned, 18)}</dd></div>
         </dl>
         {!contract && <p className="note">No contract is deployed yet, so there are no graded calls. This page fills in from Ethereum as games settle.</p>}
         {error && <p className="note err">{error}</p>}

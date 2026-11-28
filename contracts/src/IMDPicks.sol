@@ -25,10 +25,16 @@ interface IIntake {
     ) external returns (bytes32 requestId);
 }
 
-/// @title IMD Picks v2: game slips
-/// @notice One purchase = one slip of 1 to MAX_GAMES upcoming games = exactly 1 IMD in total. 0.5 IMD goes
-/// straight to the creator wallet and 0.5 IMD pays the IMD Swarm (job.open on the IMD Intake) to research
-/// every game on the slip. The buyer picks games only, never outcomes. The result's hash and URI come back
+/// @title IMD Burn Vault: the permanent burn sink for IMD PICKS
+/// @notice This contract has no functions, no fallback, no owner and no way to approve or transfer. The IMD token
+/// has no burn function, so IMD sent here is out of circulation for good. balanceOf(vault) is the total burned.
+contract IMDBurnVault {}
+
+/// @title IMD PICKS v3: game slips
+/// @notice One purchase = one slip of 1 to MAX_GAMES upcoming games = exactly 1 IMD in total, split
+/// 50% / 25% / 25%: 0.5 IMD pays the IMD Swarm (job.open on the IMD Intake) to research every game on the
+/// slip, 0.25 IMD goes straight to the developer wallet and 0.25 IMD is burned permanently (sent to the
+/// function-less IMDBurnVault this contract creates). The buyer picks games only, never outcomes. The result's hash and URI come back
 /// onchain. A failed or missing report is refunded in full (1 IMD) from a refund reserve that must cover
 /// every open slip before a new one is accepted.
 /// @dev No owner, no upgrade, no pause, no fee switch. Everything that matters is immutable.
@@ -37,9 +43,12 @@ contract IMDPicks {
     bytes32 public constant ACTION = "job.open@job-1";
     uint256 public constant PRICE = 1e18;
     uint256 public constant SWARM_SHARE = 5e17;
-    uint256 public constant CREATOR_SHARE = 5e17;
+    /// The developer's share, sent to `creator` (the developer wallet).
+    uint256 public constant CREATOR_SHARE = 25e16;
+    /// Burned on every purchase: sent to `burnVault`, which can never move it.
+    uint256 public constant BURN_SHARE = 25e16;
     /// The most games one slip may hold. Disclosed in the site before payment.
-    uint256 public constant MAX_GAMES = 8;
+    uint256 public constant MAX_GAMES = 14;
     /// A slip with no result after this long can be refunded by its buyer.
     uint256 public constant RESULT_TIMEOUT = 14 days;
     uint256 public constant MAX_SELF_EXCLUSION = 3650 days;
@@ -50,6 +59,8 @@ contract IMDPicks {
     IERC20 public immutable imd;
     IIntake public immutable intake;
     address public immutable creator;
+    /// Created in the constructor. It has no code paths, so IMD sent to it is burned for good.
+    address public immutable burnVault;
 
     // ------------------------------------------------------------------ state
     enum Status {
@@ -95,6 +106,8 @@ contract IMDPicks {
     mapping(address buyer => uint64) public excludedUntil;
     /// IMD held back for refunds of slips that are pending or failed and unclaimed.
     uint256 public liabilities;
+    /// IMD burned by purchases so far (equals the vault balance unless someone else sends it IMD).
+    uint256 public totalBurned;
     uint256 private _lock = 1;
 
     // ------------------------------------------------------------------ events
@@ -107,6 +120,7 @@ contract IMDPicks {
     event Refunded(bytes32 indexed requestId, address indexed buyer, uint256 amount);
     event ReserveFunded(address indexed from, uint256 amount);
     event SurplusWithdrawn(uint256 amount);
+    event Burned(bytes32 indexed requestId, uint256 amount);
     event SelfExcluded(address indexed buyer, uint64 until);
 
     // ------------------------------------------------------------------ errors
@@ -141,6 +155,7 @@ contract IMDPicks {
         imd = imd_;
         intake = intake_;
         creator = creator_;
+        burnVault = address(new IMDBurnVault());
     }
 
     // ------------------------------------------------------------------ buying
@@ -159,6 +174,7 @@ contract IMDPicks {
 
         _pull(msg.sender, PRICE);
         _send(creator, CREATOR_SHARE);
+        _send(burnVault, BURN_SHARE);
         if (!imd.approve(address(intake), SWARM_SHARE)) revert TransferFailed();
         requestId = intake.requestWithFailure(
             ACTION,
@@ -186,7 +202,9 @@ contract IMDPicks {
         _byBuyer[msg.sender].push(requestId);
         _all.push(requestId);
         liabilities += PRICE;
+        totalBurned += BURN_SHARE;
 
+        emit Burned(requestId, BURN_SHARE);
         emit Purchased(msg.sender, requestId, slipKey, uint8(games.length));
     }
 

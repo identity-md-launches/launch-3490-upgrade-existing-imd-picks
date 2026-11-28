@@ -60,8 +60,14 @@ contract IMDPicksTest is TestBase {
         uint256 c0 = imd.balanceOf(CREATOR);
         bytes32 id = _buy(ALICE, _slip(_ids(401, 402, 403)));
         assertEq(imd.balanceOf(ALICE), 9e18, "buyer pays exactly 1 IMD for three games");
-        assertEq(imd.balanceOf(CREATOR) - c0, 5e17, "creator gets 0.5 IMD");
-        assertEq(imd.balanceOf(intake.treasury()), 5e17, "swarm gets 0.5 IMD");
+        assertEq(imd.balanceOf(CREATOR) - c0, 25e16, "developer gets 0.25 IMD (25%)");
+        assertEq(imd.balanceOf(intake.treasury()), 5e17, "swarm gets 0.5 IMD (50%)");
+        assertEq(imd.balanceOf(picks.burnVault()), 25e16, "0.25 IMD (25%) burned");
+        assertEq(picks.totalBurned(), 25e16, "burn counted");
+        assertEq(picks.SWARM_SHARE() + picks.CREATOR_SHARE() + picks.BURN_SHARE(), picks.PRICE(), "shares sum to 1 IMD");
+        assertTrue(picks.burnVault().code.length > 0, "vault is a contract");
+        (bool moved,) = picks.burnVault().call(abi.encodeWithSignature("transfer(address,uint256)", ALICE, 1));
+        assertTrue(!moved, "the vault has no function that could move burned IMD");
         assertEq(imd.balanceOf(address(picks)), 3e18, "contract keeps none of the payment");
         assertEq(imd.allowance(address(picks), address(intake)), 0, "no leftover allowance");
         assertTrue(intake.lastAction() == bytes32("job.open@job-1"), "action id");
@@ -78,15 +84,15 @@ contract IMDPicksTest is TestBase {
         imd.approve(address(picks), 1e18);
         vm.expectRevert(abi.encodeWithSelector(IMDPicks.BadSlipSize.selector, 0));
         picks.buy(new IMDPicks.Game[](0));
-        uint64[] memory nine = new uint64[](9);
-        for (uint64 i; i < 9; i++) nine[i] = 100 + i;
-        IMDPicks.Game[] memory g = _slip(nine);
-        vm.expectRevert(abi.encodeWithSelector(IMDPicks.BadSlipSize.selector, 9));
+        uint64[] memory fifteen = new uint64[](15);
+        for (uint64 i; i < 15; i++) fifteen[i] = 100 + i;
+        IMDPicks.Game[] memory g = _slip(fifteen);
+        vm.expectRevert(abi.encodeWithSelector(IMDPicks.BadSlipSize.selector, 15));
         picks.buy(g);
         vm.stopPrank();
-        uint64[] memory eight = new uint64[](8);
-        for (uint64 i; i < 8; i++) eight[i] = 100 + i;
-        _buy(ALICE, _slip(eight)); // eight is the disclosed maximum
+        uint64[] memory fourteen = new uint64[](14);
+        for (uint64 i; i < 14; i++) fourteen[i] = 100 + i;
+        _buy(ALICE, _slip(fourteen)); // fourteen is the disclosed maximum
     }
 
     function test_unsorted_or_repeated_games_revert() public {
@@ -230,16 +236,17 @@ contract IMDPicksTest is TestBase {
     }
 
     function test_body_is_the_fixed_job_and_fits() public {
-        uint64[] memory eight = new uint64[](8);
-        for (uint64 i; i < 8; i++) eight[i] = 401810001 + i;
-        IMDPicks.Game[] memory g = _slip(eight);
-        for (uint256 i; i < 8; i++) {
-            g[i].label = "Oklahoma City Thunder at Portland Trail Blazers, a label padded out to the maximum length ok";
+        uint64[] memory most = new uint64[](14);
+        for (uint64 i; i < 14; i++) most[i] = 401810001 + i;
+        IMDPicks.Game[] memory g = _slip(most);
+        for (uint256 i; i < 14; i++) {
+            g[i].label = "Oklahoma City Thunder at Portland Trail Blazers, a label padded out to the maximum length of 120 chars ok";
+            while (bytes(g[i].label).length < 120) g[i].label = string.concat(g[i].label, "x");
         }
         bytes memory b = picks.bodyOf(g);
         assertTrue(b.length > 1500 && b.length < 16384, "largest slip body within intake limit");
         assertTrue(b[0] == "{" && b[b.length - 1] == "}", "json object");
-        vm.writeFile("cache/body-8.json", string(b));
+        vm.writeFile("cache/body-14.json", string(b));
         vm.writeFile("cache/body-3.json", string(picks.bodyOf(_slip(_ids(401810001, 401810002, 401810003)))));
     }
 }

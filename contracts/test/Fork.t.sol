@@ -39,7 +39,8 @@ contract ForkTest is TestBase {
         vm.stopPrank();
         require(id != bytes32(0), "intake returned a request id");
         assertEq(IMD.balanceOf(buyer), 0, "buyer paid 1 IMD");
-        assertEq(IMD.balanceOf(CREATOR) - c0, 5e17, "creator +0.5 IMD");
+        assertEq(IMD.balanceOf(CREATOR) - c0, 25e16, "developer +0.25 IMD");
+        assertEq(IMD.balanceOf(picks.burnVault()), 25e16, "0.25 IMD burned in the vault");
         assertEq(IMD.balanceOf(TREASURY) - t1, 5e17, "swarm treasury +0.5 IMD");
         assertEq(IMD.balanceOf(address(picks)), 1e18, "only the reserve remains");
     }

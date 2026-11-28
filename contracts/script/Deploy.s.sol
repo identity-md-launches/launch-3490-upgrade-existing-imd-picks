@@ -13,7 +13,7 @@ contract Deploy {
         picks = new IMDPicks(
             IERC20(0xD34a99Bc0f67aE1bbd63C660e6d0b0dd03E263B7), // IMD, Ethereum mainnet
             IIntake(0xa43e6F75ee006411F79Ac1C84120606C2330DE82), // IMD Intake v2
-            0x83027AD9d0D5374335086c539dADD1db983441B0 // creator wallet
+            0x83027AD9d0D5374335086c539dADD1db983441B0 // developer wallet (receives 25%)
         );
         vm.stopBroadcast();
     }

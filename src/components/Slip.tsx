@@ -1,3 +1,4 @@
+import { SPLIT } from "../lib/config.ts";
 import { LEAGUES } from "../lib/leagues.ts";
 import { when } from "../lib/format.ts";
 import { MAX_GAMES, clearSlip, removeGame, staleGames, useSlip } from "../lib/slip.ts";
@@ -29,8 +30,9 @@ export function SlipBody({ onCheckout }: { onCheckout: () => void }) {
         </ol>
       )}
       <dl className="price">
-        <div><dt>Swarm research</dt><dd>0.5 IMD</dd></div>
-        <div><dt>Creator</dt><dd>0.5 IMD</dd></div>
+        <div><dt>Swarm research · 50%</dt><dd>{SPLIT.swarm}</dd></div>
+        <div><dt>Developer · 25%</dt><dd>{SPLIT.developer}</dd></div>
+        <div><dt>Burned for good · 25%</dt><dd>{SPLIT.burn}</dd></div>
         <div className="total"><dt>Total for the whole slip</dt><dd>1 IMD</dd></div>
       </dl>
       <button className="btn primary block" disabled={slip.length === 0 || stale.size > 0} onClick={onCheckout}>

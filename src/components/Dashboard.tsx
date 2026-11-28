@@ -24,7 +24,7 @@ export function Dashboard({ deployment }: { deployment: Deployment }) {
       .then(setItems).catch((e) => setError(errText(e)));
   }, [contract, address]);
 
-  if (!contract) return <Empty title="No slips yet" text="The IMD Picks contract is not deployed yet, so nothing can be bought. Your slips will be listed here, read from Ethereum, once it is." />;
+  if (!contract) return <Empty title="No slips yet" text="The IMD PICKS contract is not deployed yet, so nothing can be bought. Your slips will be listed here, read from Ethereum, once it is." />;
   if (!address) return <Empty title="Connect to see your slips" text="History is tied to the wallet that paid. Connect it to read your slips from the contract." />;
   if (error) return <p className="note err">{error}</p>;
   if (!items) return <p className="muted pad" role="status">Reading your slips from Ethereum…</p>;

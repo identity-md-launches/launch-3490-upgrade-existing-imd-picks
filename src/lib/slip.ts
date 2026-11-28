@@ -3,7 +3,7 @@ import type { Matchup } from "./espn.ts";
 import { LEAGUES } from "./leagues.ts";
 
 /** Disclosed before payment and enforced by the contract (MAX_GAMES). */
-export const MAX_GAMES = 8;
+export const MAX_GAMES = 14;
 /** Games must start at least this long after payment so the Swarm has time to research. */
 export const MIN_LEAD_MS = 3 * 3_600_000;
 
@@ -11,10 +11,12 @@ export const MIN_LEAD_MS = 3 * 3_600_000;
 export type SlipGame = { key: string; league: number; eventId: string; competitionId: string; label: string; start: string; title: string; logos: (string | undefined)[] };
 
 const KEY = "imd-picks:slip";
+/** Slips saved before ids were checked may hold ids the contract cannot take (uint64 only): drop those. */
+const validIds = (g: SlipGame) => [g.eventId, g.competitionId].every((v) => /^\d{1,20}$/.test(String(v)) && BigInt(String(v)) < 2n ** 64n);
 const read = (): SlipGame[] => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "[]") as SlipGame[];
-    return Array.isArray(v) ? v.filter((g) => g && LEAGUES[g.league]) : [];
+    return Array.isArray(v) ? v.filter((g) => g && LEAGUES[g.league] && validIds(g)) : [];
   } catch { return []; }
 };
 

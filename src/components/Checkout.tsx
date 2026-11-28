@@ -48,7 +48,7 @@ export function Checkout({ deployment, onClose, onPaid }: { deployment: Deployme
   const blocker = slip.length === 0 ? "Your slip is empty."
     : slip.length > MAX_GAMES ? `A slip holds at most ${MAX_GAMES} games.`
     : stale.length ? "Remove games that start in under 3 hours."
-    : !contract ? "Payments open once the IMD Picks contract is deployed on Ethereum. Building a slip stays free."
+    : !contract ? "Payments open once the IMD PICKS contract is deployed on Ethereum. Building a slip stays free."
     : !budget ? "Verifying the Swarm execution budget…"
     : !budget.ok ? budget.note
     : !address ? "Connect a wallet to pay."
@@ -116,7 +116,7 @@ export function Checkout({ deployment, onClose, onPaid }: { deployment: Deployme
           {slip.map((g) => <li key={g.key}><span className="slip-game"><span className="tname">{g.label}</span><span className="fine">{LEAGUES[g.league].name}</span></span></li>)}
         </ol>
         <ul className="facts">
-          <li><b>You pay 1 IMD for all {slip.length} game{slip.length === 1 ? "" : "s"}.</b> 0.5 IMD funds the Swarm job, 0.5 IMD goes to the creator wallet. No other fee, plus network gas.</li>
+          <li><b>You pay 1 IMD for all {slip.length} game{slip.length === 1 ? "" : "s"}.</b> 0.5 IMD (50%) funds the Swarm job, 0.25 IMD (25%) goes to the developer wallet and 0.25 IMD (25%) is burned permanently, in the same transaction. No other fee, plus network gas.</li>
           <li><b>Budget check.</b> {budget ? budget.note : "Reading the IMD Intake's live price…"}</li>
           <li><b>What the Swarm does.</b> Researches stats, injuries, lineups, health, weather, fatigue, experience, tactics, news, odds and line moves. Winner, spread, totals and props agents work independently, a challenger tests each call, and a consensus agent signs off.</li>
           <li><b>What you get.</b> Per game: probabilities with ranges, odds, expected value, reasoning and sources. For the slip: combined probability, correlation and risk. No bet is a valid answer.</li>
